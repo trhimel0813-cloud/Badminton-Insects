@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Play a 3D badminton game in BADMINTON INSECTS.">
+<title>3D Badminton Game | BADMINTON INSECTS</title>
+<style>
+:root{color-scheme:dark;--red:#ef233c;--panel:#15191f;--muted:#aeb8c5}
+*{box-sizing:border-box}body{margin:0;background:#090d12;color:#f5f7fa;font-family:Arial,sans-serif}
+header{padding:14px 4%;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #27313c}
+header a{color:#fff;text-decoration:none;font-weight:700}header span{color:var(--red)}
+main{max-width:1050px;margin:auto;padding:18px 14px 30px}
+h1{font-size:clamp(1.5rem,4vw,2.3rem);margin:8px 0}.intro{color:var(--muted);margin:0 0 16px}
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:12px 0}
+button,select{background:#202936;color:#fff;border:1px solid #435064;border-radius:9px;padding:11px 14px;font-size:15px}
+button{cursor:pointer;min-height:44px}button.primary{background:var(--red);border-color:var(--red);font-weight:700}
+#stage{height:min(62vw,540px);min-height:300px;background:#101a24;border:1px solid #344354;border-radius:14px;overflow:hidden;position:relative}
+#stage canvas{display:block;width:100%;height:100%}
+.hud{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:12px 0}
+.score{font-size:1.15rem;font-weight:700}.muted{color:var(--muted);font-size:.9rem}
+#message{color:#ffd166;font-weight:700;min-height:24px}
+.controls{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}
+.pad,.actions{background:var(--panel);border:1px solid #27313c;border-radius:12px;padding:12px}
+.pad-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;max-width:230px;margin:auto}
+.pad button{width:100%;font-size:18px;touch-action:none}
+.actions{display:flex;gap:8px;align-items:center;justify-content:center;flex-wrap:wrap}
+.actions button{min-width:105px;touch-action:none}
+.help{color:var(--muted);font-size:.88rem;line-height:1.5;margin-top:12px}
+@media(max-width:600px){.controls{grid-template-columns:1fr}#stage{height:390px}.pad-grid{max-width:260px}}
+</style>
+</head>
+<body>
+<header><a href="index.html">BADMINTON <span>INSECTS</span></a><a href="index.html">← Back to Home</a></header>
+<main>
+<h1>🏸 3D Badminton Arena</h1>
+<p class="intro">Play a quick match against the computer. Choose Realistic or Arcade mode.</p>
+<div class="toolbar"><label for="mode">Game mode:</label><select id="mode"><option value="real">Realistic 3D</option><option value="arcade">Arcade</option></select><button class="primary" id="start">Start / Restart Match</button></div>
+<div id="stage" aria-label="3D badminton court"></div>
+<div class="hud"><div class="score">YOU <span id="you">0</span> — <span id="cpu">0</span> CPU</div><div class="muted">First to 5 points wins</div></div>
+<div id="message" role="status" aria-live="polite">Press Start Match to serve.</div>
+<div class="controls">
+ <div class="pad"><div class="muted" style="text-align:center;margin-bottom:8px">MOVE PLAYER</div><div class="pad-grid">
+ <span></span><button data-key="up">▲</button><span></span>
+ <button data-key="left">◀</button><button data-key="down">▼</button><button data-key="right">▶</button>
+ </div></div>
+ <div class="actions"><button id="hit" class="primary">🏸 HIT</button><button id="serve">SERVE</button></div>
+</div>
+<p class="help">Mobile: use the arrow buttons and HIT. Computer: use W/A/S/D or arrow keys, then Space to hit. Let go of movement buttons to stop.</p>
+</main>
+<script type="module">
+const stage=document.getElementById('stage'),msg=document.getElementById('message'),mode=document.getElementById('mode');
+let THREE,scene,camera,renderer,player,opponent,shuttle,raf,scoreYou=0,scoreCpu=0,playing=false,served=false,keys={},last=0,vel=new (class{constructor(){this.x=0;this.y=0;this.z=0}})();
+const V=(x,y,z)=>new THREE.Vector3(x,y,z);
+function say(t){msg.textContent=t}
+function mat(color,roughness=.8){return new THREE.MeshStandardMaterial({color,roughness})}
+function box(w,h,d,m,x,y,z){const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);scene.add(o);return o}
+function makePlayer(x,z,color){const g=new THREE.Group();const body=new THREE.Mesh(new THREE.CapsuleGeometry(.22,.65,4,8),mat(color));body.position.y=.72;g.add(body);const head=new THREE.Mesh(new THREE.SphereGeometry(.18,16,12),mat(0xf0c7a4));head.position.y=1.28;g.add(head);const arm=new THREE.Mesh(new THREE.CylinderGeometry(.045,.06,.58,8),mat(color));arm.position.set(.28,.82,-.05);arm.rotation.z=-.5;g.add(arm);const racket=new THREE.Group();const handle=new THREE.Mesh(new THREE.CylinderGeometry(.025,.025,.48,8),mat(0xe7e7e7));handle.position.y=-.22;racket.add(handle);const hoop=new THREE.Mesh(new THREE.TorusGeometry(.19,.025,8,24),mat(0xdce6ee));hoop.position.y=.08;racket.add(hoop);racket.position.set(.4,.9,-.25);racket.rotation.z=-.4;g.add(racket);g.position.set(x,0,z);scene.add(g);return g}
+function makeShuttle(){const g=new THREE.Group();const cork=new THREE.Mesh(new THREE.SphereGeometry(.075,12,10),mat(0xf4e6c8));cork.position.y=-.12;g.add(cork);const skirt=new THREE.Mesh(new THREE.ConeGeometry(.14,.28,8,1,true),new THREE.MeshStandardMaterial({color:0xffffff,side:THREE.DoubleSide}));skirt.rotation.x=Math.PI;skirt.position.y=.02;g.add(skirt);scene.add(g);return g}
+function init(){
+ scene=new THREE.Scene();scene.background=new THREE.Color(0x101b27);scene.fog=new THREE.Fog(0x101b27,15,28);
+ camera=new THREE.PerspectiveCamera(48,stage.clientWidth/stage.clientHeight,.1,100);camera.position.set(0,8.7,11.8);camera.lookAt(0,0,0);
+ renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));renderer.setSize(stage.clientWidth,stage.clientHeight);renderer.shadowMap.enabled=true;stage.replaceChildren(renderer.domElement);
+ scene.add(new THREE.HemisphereLight(0xddeeff,0x34402e,2));const light=new THREE.DirectionalLight(0xffffff,2.1);light.position.set(-4,9,5);light.castShadow=true;scene.add(light);
+ box(10,.2,15,mat(0x176b50),0,-.12,0);box(10,.08,.12,mat(0xffffff),0,.01,7.2);box(10,.08,.12,mat(0xffffff),0,.01,-7.2);
+ for(const x of [-4.5,4.5])box(.07,.04,14.4,mat(0xffffff),x,.015,0);
+ for(const z of [-3.9,3.9])box(9,.04,.06,mat(0xffffff),0,.02,z);
+ for(const x of [-2.3,2.3])box(.045,.04,7.8,mat(0xffffff),x,.02,0);
+ box(9,.06,.08,mat(0xffffff),0,.02,0);
+ box(.08,1.45,.08,mat(0xd9e1e8),-4.55,.7,0);box(.08,1.45,.08,mat(0xd9e1e8),4.55,.7,0);
+ box(9,.72,.035,mat(0xe7edf0),0,1.08,0);
+ for(let x=-4.3;x<=4.3;x+=.22)box(.012,.72,.018,mat(0x8b9ba5),x,1.08,.02);
+ player=makePlayer(0,5.5,0x2389ff);opponent=makePlayer(0,-5.5,0xef4355);opponent.rotation.y=Math.PI;
+ shuttle=makeShuttle();resetRally();window.addEventListener('resize',resize);
+}
+function resize(){if(!renderer)return;camera.aspect=stage.clientWidth/stage.clientHeight;camera.updateProjectionMatrix();renderer.setSize(stage.clientWidth,stage.clientHeight)}
+function resetRally(){shuttle.position.set(player.position.x+.4,1.5,4.6);vel.x=vel.y=vel.z=0;served=false;playing=true;say('Ready! Press SERVE to start the rally.')}
+function launch(){if(!playing||served)return;served=true;shuttle.position.set(player.position.x+.3,1.55,4.6);vel.x=(Math.random()-.5)*1.1;vel.y=5.7;vel.z=-7.5;say('Rally on! Move and hit the shuttle.')}
+function hit(){if(!playing||!served)return;const dx=shuttle.position.x-player.position.x,dz=shuttle.position.z-player.position.z;if(shuttle.position.z<1.2||Math.abs(dx)>.95||Math.abs(dz)>2.25||shuttle.position.y>3.2)return;vel.x=dx*.9+(player.position.x-opponent.position.x)*.45;vel.y=mode.value==='arcade'?7.2:6.2;vel.z=- (mode.value==='arcade'?10.5:8.6);say('Great shot!')}
+function point(who){if(!playing)return;playing=false;if(who==='you'){scoreYou++;say('Point for you! Press SERVE for the next rally.')}else{scoreCpu++;say('Computer scores. Press SERVE to continue.')}document.getElementById('you').textContent=scoreYou;document.getElementById('cpu').textContent=scoreCpu;if(scoreYou>=5||scoreCpu>=5){say(scoreYou>=5?'🏆 You win the match! Press Start to play again.':'Computer wins this match. Press Start to try again.');return;}setTimeout(()=>{if(scoreYou<5&&scoreCpu<5)resetRally()},850)}
+function update(dt){if(!playing)return;const speed=mode.value==='arcade'?6:4.5;let mx=(keys.right?1:0)-(keys.left?1:0),mz=(keys.down?1:0)-(keys.up?1:0);player.position.x=Math.max(-4.1,Math.min(4.1,player.position.x+mx*speed*dt));player.position.z=Math.max(1.1,Math.min(6.7,player.position.z+mz*speed*dt));
+ if(served){shuttle.position.x+=vel.x*dt;shuttle.position.y+=vel.y*dt;shuttle.position.z+=vel.z*dt;vel.y-=9.8*dt;
+ const targetX=Math.max(-4,Math.min(4,shuttle.position.x));opponent.position.x+=Math.max(-3.4*dt,Math.min(3.4*dt,targetX-opponent.position.x));opponent.position.z=-5.4;
+ if(shuttle.position.z<-1&&shuttle.position.y<2.2&&Math.abs(shuttle.position.x-opponent.position.x)<.9){vel.x=(Math.random()-.5)*1.3;vel.y=6.0;vel.z=8.0;say('Computer returned the shuttle!')}
+ if(shuttle.position.y<.08){point(shuttle.position.z>0?'cpu':'you')}
+ if(Math.abs(shuttle.position.x)>5||Math.abs(shuttle.position.z)>8)point(shuttle.position.z>0?'cpu':'you');
+ }else{shuttle.position.set(player.position.x+.4,1.5,4.6)}
+}
+function loop(t){raf=requestAnimationFrame(loop);const dt=Math.min((t-last)/1000||0,.035);last=t;update(dt);if(shuttle)shuttle.rotation.x+=dt*3;renderer.render(scene,camera)}
+function start(){scoreYou=scoreCpu=0;document.getElementById('you').textContent='0';document.getElementById('cpu').textContent='0';player.position.set(0,0,5.5);opponent.position.set(0,0,-5.5);resetRally()}
+document.getElementById('start').addEventListener('click',start);document.getElementById('serve').addEventListener('click',launch);document.getElementById('hit').addEventListener('click',hit);
+window.addEventListener('keydown',e=>{const map={ArrowUp:'up',w:'up',ArrowDown:'down',s:'down',ArrowLeft:'left',a:'left',ArrowRight:'right',d:'right'};if(map[e.key]){keys[map[e.key]]=true;e.preventDefault()}if(e.code==='Space'){hit();e.preventDefault()}});window.addEventListener('keyup',e=>{const map={ArrowUp:'up',w:'up',ArrowDown:'down',s:'down',ArrowLeft:'left',a:'left',ArrowRight:'right',d:'right'};if(map[e.key])keys[map[e.key]]=false});
+document.querySelectorAll('[data-key]').forEach(b=>{const k=b.dataset.key;const on=e=>{e.preventDefault();keys[k]=true},off=e=>{e.preventDefault();keys[k]=false};b.addEventListener('pointerdown',on);['pointerup','pointercancel','pointerleave'].forEach(ev=>b.addEventListener(ev,off))});
+try{THREE=await import('https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js');init();start();cancelAnimationFrame(raf);loop(0)}catch(e){stage.innerHTML='<p style="padding:20px;color:white">3D game could not load. Please check your internet connection and reload this page.</p>';say('Unable to load the 3D engine.')}
+</script>
+</body></html>
