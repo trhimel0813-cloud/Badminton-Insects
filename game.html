@@ -39,11 +39,8 @@ button{cursor:pointer;min-height:44px}button.primary{background:var(--red);borde
 <div class="hud"><div class="score">YOU <span id="you">0</span> — <span id="cpu">0</span> CPU</div><div class="muted">First to 5 points wins</div></div>
 <div id="message" role="status" aria-live="polite">Press Start Match to serve.</div>
 <div class="controls">
- <div class="pad"><div class="muted" style="text-align:center;margin-bottom:8px">MOVE PLAYER</div><div class="pad-grid">
- <span></span><button data-key="up">▲</button><span></span>
- <button data-key="left">◀</button><button data-key="down">▼</button><button data-key="right">▶</button>
- </div></div>
- <div class="actions"><button id="hit" class="primary">🏸 HIT</button><button id="serve">SERVE</button></div>
+ <div class="pad"><div class="muted" style="text-align:center">MOVE PLAYER · JOYSTICK</div><div class="joystick" id="joystick"><div class="stick" id="stick"></div></div></div>
+ <div class="actions"><button id="smash" class="primary">💥 SMASH</button><button id="drop">DROP</button><button id="clear">CLEAR</button><button id="lob">LOB</button><button id="serve">SERVE</button></div>
 </div>
 <p class="help">Mobile: drag the joystick to move. Use SMASH, DROP, CLEAR or LOB to choose your shot. Computer: use W/A/S/D or arrow keys; press Space to smash.</p>
 </main>
