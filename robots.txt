@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://trhimel0813-cloud.github.io/Badminton-Insects/sitemap.xml
