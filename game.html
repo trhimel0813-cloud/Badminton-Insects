@@ -30,7 +30,7 @@ button{cursor:pointer;min-height:44px}button.primary{background:var(--red);borde
 <main>
 <h1>🏸 3D Badminton Arena</h1>
 <p class="intro">Play a quick match against the computer. Choose Realistic or Arcade mode.</p>
-<div class="toolbar"><label for="mode">Game mode:</label><select id="mode"><option value="real">Realistic 3D</option><option value="arcade">Arcade</option></select><button class="primary" id="start">Start / Restart Match</button></div>
+<div class="toolbar"><label for="mode">Game mode:</label><select id="mode"><option value="real">Realistic 3D</option><option value="arcade">Arcade</option></select><button class="primary" id="start">Start / Restart Match</button><button id="tournament">🏆 Start Tournament</button><button id="nextRound" hidden>Next Round →</button></div><div class="screen-hint" id="tournamentInfo">Tournament: Not started · 8-player knockout format</div>
 <div id="stage" aria-label="3D badminton court"></div>
 <div class="hud"><div class="score">YOU <span id="you">0</span> — <span id="cpu">0</span> CPU</div><div class="muted">First to 5 points wins</div></div>
 <div id="message" role="status" aria-live="polite">Press Start Match to serve.</div>
@@ -38,7 +38,7 @@ button{cursor:pointer;min-height:44px}button.primary{background:var(--red);borde
 </main>
 <script type="module">
 const stage=document.getElementById('stage'),msg=document.getElementById('message'),mode=document.getElementById('mode');
-let THREE,scene,camera,renderer,player,opponent,shuttle,raf,scoreYou=0,scoreCpu=0,playing=false,served=false,keys={},last=0,joyX=0,joyY=0,screenPointer=null,screenStart=null,vel=new (class{constructor(){this.x=0;this.y=0;this.z=0}})();
+let THREE,scene,camera,renderer,player,opponent,shuttle,raf,scoreYou=0,scoreCpu=0,playing=false,served=false,keys={},last=0,joyX=0,joyY=0,screenPointer=null,screenStart=null,tournamentStage=-1,tournamentActive=false,vel=new (class{constructor(){this.x=0;this.y=0;this.z=0}})();
 const V=(x,y,z)=>new THREE.Vector3(x,y,z);
 function say(t){msg.textContent=t}
 function mat(color,roughness=.8){return new THREE.MeshStandardMaterial({color,roughness})}
@@ -65,7 +65,30 @@ function resize(){if(!renderer)return;camera.aspect=stage.clientWidth/stage.clie
 function resetRally(){shuttle.position.set(player.position.x+.4,1.5,4.6);vel.x=vel.y=vel.z=0;served=false;playing=true;say('Ready! Press SERVE to start the rally.')}
 function launch(){if(!playing||served)return;served=true;shuttle.position.set(player.position.x+.3,1.55,4.6);vel.x=(Math.random()-.5)*1.1;vel.y=5.7;vel.z=-7.5;say('Rally on! Move and hit the shuttle.')}
 function hit(type='smash'){if(!playing||!served)return;const dx=shuttle.position.x-player.position.x,dz=shuttle.position.z-player.position.z;if(shuttle.position.z<1.0||Math.abs(dx)>.95||Math.abs(dz)>2.5||shuttle.position.y>3.5){say('Move closer to the shuttle!');return;}const arcade=mode.value==='arcade';vel.x=dx*.9+(player.position.x-opponent.position.x)*.35;if(type==='drop'){vel.y=2.0;vel.z=-(arcade?6.2:5.2);say('Soft drop!')}else if(type==='clear'){vel.y=8.2;vel.z=-(arcade?10.2:9.2);say('High clear!')}else if(type==='lob'){vel.y=9.5;vel.z=-(arcade?8.4:7.2);say('Defensive lob!')}else{vel.y=arcade?4.0:3.2;vel.z=-(arcade?13:11.5);say('💥 Smash!')}}
-function point(who){if(!playing)return;playing=false;if(who==='you'){scoreYou++;say('Point for you! Press SERVE for the next rally.')}else{scoreCpu++;say('Computer scores. Press SERVE to continue.')}document.getElementById('you').textContent=scoreYou;document.getElementById('cpu').textContent=scoreCpu;if(scoreYou>=5||scoreCpu>=5){say(scoreYou>=5?'🏆 You win the match! Press Start to play again.':'Computer wins this match. Press Start to try again.');return;}setTimeout(()=>{if(scoreYou<5&&scoreCpu<5)resetRally()},850)}
+function updateTournamentInfo(text){document.getElementById('tournamentInfo').textContent=text}
+function tournamentMatchFinished(won){
+ const next=document.getElementById('nextRound'),rounds=['Quarter-final','Semi-final','Final'];
+ if(!tournamentActive)return;
+ if(!won){tournamentActive=false;next.hidden=true;updateTournamentInfo('Tournament ended · Eliminated in '+rounds[tournamentStage]+'.');say('Tournament over. Better luck next time!');return}
+ if(tournamentStage===2){tournamentActive=false;next.hidden=true;updateTournamentInfo('🏆 CHAMPION! You won the tournament!');say('🏆 TOURNAMENT CHAMPION!');return}
+ next.hidden=false;updateTournamentInfo('✅ '+rounds[tournamentStage]+' won! Next: '+rounds[tournamentStage+1]+'.');say('Round won! Tap Next Round to continue.')
+}
+function beginTournamentRound(){
+ const rounds=['Quarter-final','Semi-final','Final'],rivals=['Rival A','Rival B','Rival C'];
+ document.getElementById('nextRound').hidden=true;scoreYou=scoreCpu=0;
+ document.getElementById('you').textContent='0';document.getElementById('cpu').textContent='0';
+ player.position.set(0,0,5.5);opponent.position.set(0,0,-5.5);
+ updateTournamentInfo('🏆 '+rounds[tournamentStage]+' · You vs '+rivals[tournamentStage]+' · First to 5');
+ resetRally()
+}
+function startTournament(){tournamentActive=true;tournamentStage=0;beginTournamentRound();say('Tournament started! Win the Quarter-final to advance.')}
+function point(who){
+ if(!playing)return;playing=false;
+ if(who==='you'){scoreYou++;say('Point for you! Press SERVE for the next rally.')}else{scoreCpu++;say('Computer scores. Press SERVE to continue.')}
+ document.getElementById('you').textContent=scoreYou;document.getElementById('cpu').textContent=scoreCpu;
+ if(scoreYou>=5||scoreCpu>=5){const won=scoreYou>=5;say(won?'🏆 You win the match!':'Computer wins this match.');if(tournamentActive)tournamentMatchFinished(won);return}
+ setTimeout(()=>{if(scoreYou<5&&scoreCpu<5)resetRally()},850)
+}
 function update(dt){if(!playing)return;const speed=mode.value==='arcade'?6:4.5;let mx=Math.max(-1,Math.min(1,(keys.right?1:0)-(keys.left?1:0)+joyX)),mz=Math.max(-1,Math.min(1,(keys.down?1:0)-(keys.up?1:0)+joyY));player.position.x=Math.max(-4.1,Math.min(4.1,player.position.x+mx*speed*dt));player.position.z=Math.max(1.1,Math.min(6.7,player.position.z+mz*speed*dt));
  if(served){shuttle.position.x+=vel.x*dt;shuttle.position.y+=vel.y*dt;shuttle.position.z+=vel.z*dt;vel.y-=9.8*dt;
  const targetX=Math.max(-4,Math.min(4,shuttle.position.x));opponent.position.x+=Math.max(-3.4*dt,Math.min(3.4*dt,targetX-opponent.position.x));opponent.position.z=-5.4;
@@ -76,7 +99,9 @@ function update(dt){if(!playing)return;const speed=mode.value==='arcade'?6:4.5;l
 }
 function loop(t){raf=requestAnimationFrame(loop);const dt=Math.min((t-last)/1000||0,.035);last=t;update(dt);if(shuttle)shuttle.rotation.x+=dt*3;renderer.render(scene,camera)}
 function start(){scoreYou=scoreCpu=0;document.getElementById('you').textContent='0';document.getElementById('cpu').textContent='0';player.position.set(0,0,5.5);opponent.position.set(0,0,-5.5);resetRally()}
-document.getElementById('start').addEventListener('click',start);
+document.getElementById('start').addEventListener('click',()=>{tournamentActive=false;tournamentStage=-1;document.getElementById('nextRound').hidden=true;updateTournamentInfo('Tournament: Not started · 8-player knockout format');start()});
+document.getElementById('tournament').addEventListener('click',startTournament);
+document.getElementById('nextRound').addEventListener('click',()=>{if(tournamentActive&&tournamentStage<2){tournamentStage++;beginTournamentRound()}});
 window.addEventListener('keydown',e=>{const map={ArrowUp:'up',w:'up',ArrowDown:'down',s:'down',ArrowLeft:'left',a:'left',ArrowRight:'right',d:'right'};if(map[e.key]){keys[map[e.key]]=true;e.preventDefault()}if(e.code==='Space'){hit('smash');e.preventDefault()}});window.addEventListener('keyup',e=>{const map={ArrowUp:'up',w:'up',ArrowDown:'down',s:'down',ArrowLeft:'left',a:'left',ArrowRight:'right',d:'right'};if(map[e.key])keys[map[e.key]]=false});
 // Screen-only touch controls: drag left half to move, swipe right half to hit.
 function screenDown(e){
