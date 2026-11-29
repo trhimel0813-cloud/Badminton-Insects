@@ -11,63 +11,89 @@
 <div class="grid"><section class="card"><div class="icon">📅</div><h2>Upcoming Tournaments</h2><p>Event name, date, venue and playing category.</p></section><section class="card"><div class="icon">🗓️</div><h2>Fixtures & Schedule</h2><p>Match rounds, player names, court and start time.</p></section><section class="card"><div class="icon">🥇</div><h2>Results & Winners</h2><p>Final scores, winners and tournament standings.</p></section></div>
 <div class="empty" style="border:1px solid #7a2634;background:linear-gradient(135deg,#2a0b11,#151515)"><div style="font-size:2rem">🏆</div><p style="color:#ff6879;font-weight:bold;letter-spacing:2px">NEW TOURNAMENT ADDED</p><h2>🏸 Upcoming Event</h2><p>A new badminton tournament is coming soon! Get ready to participate. The tournament date, venue, registration and other details will be announced soon. Stay connected with BADMINTON INSECTS!</p><span style="display:inline-block;margin-top:12px;padding:6px 14px;border-radius:20px;background:#ef233c;color:white;font-weight:bold">UPCOMING EVENT</span></div>
 <section class="bracket">
-<h2>🏆 8-Player Knockout Bracket</h2>
-<p class="bracket-intro">Quarter-final → Semi-final → Final. Add player names, then select the winner of each match to move them into the next round.</p>
-<div class="bracket-actions"><button id="saveBracket">Save Tournament</button><button class="secondary" id="resetBracket">Reset Bracket</button></div>
-<div class="rounds">
- <div class="round"><h3>Quarter-finals</h3>
-  <div class="match" data-match="q1"><small>Match 1</small><div class="player-row"><input aria-label="Match 1 player 1" value="Player 1"><button>Win</button></div><div class="player-row"><input aria-label="Match 1 player 2" value="Player 2"><button>Win</button></div></div>
-  <div class="match" data-match="q2"><small>Match 2</small><div class="player-row"><input aria-label="Match 2 player 1" value="Player 3"><button>Win</button></div><div class="player-row"><input aria-label="Match 2 player 2" value="Player 4"><button>Win</button></div></div>
-  <div class="match" data-match="q3"><small>Match 3</small><div class="player-row"><input aria-label="Match 3 player 1" value="Player 5"><button>Win</button></div><div class="player-row"><input aria-label="Match 3 player 2" value="Player 6"><button>Win</button></div></div>
-  <div class="match" data-match="q4"><small>Match 4</small><div class="player-row"><input aria-label="Match 4 player 1" value="Player 7"><button>Win</button></div><div class="player-row"><input aria-label="Match 4 player 2" value="Player 8"><button>Win</button></div></div>
- </div>
- <div class="round"><h3>Semi-finals</h3>
-  <div class="match" data-match="s1"><small>Match 5</small><div class="player-row"><input aria-label="Semi-final 1 player 1" placeholder="QF 1 winner" disabled><button disabled>Win</button></div><div class="player-row"><input aria-label="Semi-final 1 player 2" placeholder="QF 2 winner" disabled><button disabled>Win</button></div></div>
-  <div class="match" data-match="s2"><small>Match 6</small><div class="player-row"><input aria-label="Semi-final 2 player 1" placeholder="QF 3 winner" disabled><button disabled>Win</button></div><div class="player-row"><input aria-label="Semi-final 2 player 2" placeholder="QF 4 winner" disabled><button disabled>Win</button></div></div>
- </div>
- <div class="round"><h3>Final</h3>
-  <div class="match" data-match="f1"><small>Championship Match</small><div class="player-row"><input aria-label="Finalist 1" placeholder="SF 1 winner" disabled><button disabled>Win</button></div><div class="player-row"><input aria-label="Finalist 2" placeholder="SF 2 winner" disabled><button disabled>Win</button></div></div>
- </div>
-</div>
+<h2>🏆 12-Team Knockout Tournament</h2>
+<p class="bracket-intro">12 teams · 4 preliminary matches · 4 quarter-final byes · Semi-finals · Final. Top 4 seeded teams advance directly to the quarter-finals.</p>
+<div class="bracket-actions"><button id="drawBracket">Create / Update Draw</button><button class="secondary" id="resetBracket">Reset Tournament</button></div>
+<div class="team-entry" id="teamEntry"><h3>Enter 12 team names</h3><div class="team-inputs" id="teamInputs"></div><p class="bracket-note">Teams 1–4 receive a bye into the quarter-finals. Teams 5–12 play the preliminary round.</p></div>
+<div class="rounds rounds-12" id="bracketGrid"></div>
 <div class="champion" id="champion">🏅 Champion: To be decided</div>
-<p class="bracket-note">Bracket changes are saved in this browser on this device. This is a local bracket tool, not a live online multi-user system.</p>
+<p class="bracket-note">Tournament data is saved in this browser on this device. This is a local tournament manager; it is not yet a live multi-device system.</p>
 </section>
+<style>
+.team-entry{margin:16px 0;padding:15px;background:#0c1118;border:1px solid #303c49;border-radius:10px}.team-inputs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.team-inputs input,.match input{width:100%;min-width:0;background:#101923;color:#fff;border:1px solid #435064;border-radius:6px;padding:9px}.rounds-12{grid-template-columns:repeat(4,minmax(0,1fr))}.rounds-12 .round{min-width:0}.match .player-row{align-items:center}.match .player-row button{flex-shrink:0}.match .player-row input{flex:1}.match .player-row button:disabled{opacity:.35}@media(max-width:850px){.rounds-12{grid-template-columns:repeat(2,minmax(0,1fr))}.team-inputs{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:520px){.rounds-12,.team-inputs{grid-template-columns:1fr}}
+</style>
 <script>
 (()=>{
-const keys=['q1','q2','q3','q4','s1','s2','f1'];
-const $=id=>document.querySelector('[data-match="'+id+'"]');
-function names(id){return [...$(id).querySelectorAll('input')].map(x=>x.value.trim())}
-function setSlot(id,index,name){const m=$(id),input=m.querySelectorAll('input')[index],btn=m.querySelectorAll('button')[index];input.value=name||'';input.placeholder=name?'': 'Waiting for winner';input.disabled=true;btn.disabled=!name}
-function setWinner(id,name){const m=$(id);m.dataset.winner=name;[...m.querySelectorAll('button')].forEach((b,i)=>b.disabled=names(id)[i]!==name)}
-function winner(id){return $(id).dataset.winner||''}
-function refresh(){
- const q=[winner('q1'),winner('q2'),winner('q3'),winner('q4')];
- [['s1',0,q[0]],['s1',1,q[1]],['s2',0,q[2]],['s2',1,q[3]]].forEach(x=>setSlot(...x));
- if(!q[0]||!q[1]){$('s1').dataset.winner='';} 
- if(!q[2]||!q[3]){$('s2').dataset.winner='';}
- const s=[winner('s1'),winner('s2')];
- setSlot('f1',0,s[0]);setSlot('f1',1,s[1]);
- if(!s[0]||!s[1])$('f1').dataset.winner='';
- document.getElementById('champion').textContent=winner('f1')?'🏆 Champion: '+winner('f1'):'🏅 Champion: To be decided';
+const storageKey='badmintonInsects12TeamBracket';
+const rounds=[
+ {id:'pre',title:'Preliminary',count:4},
+ {id:'qf',title:'Quarter-finals',count:4},
+ {id:'sf',title:'Semi-finals',count:2},
+ {id:'final',title:'Final',count:1}
+];
+let state={teams:Array.from({length:12},(_,i)=>'Team '+(i+1)),winners:{}};
+const grid=document.getElementById('bracketGrid');
+const teamInputs=document.getElementById('teamInputs');
+const matchId=(r,i)=>r+'-'+i;
+function load(){try{const saved=JSON.parse(localStorage.getItem(storageKey)||'null');if(saved&&saved.teams?.length===12)state=saved}catch(e){}}
+function persist(){localStorage.setItem(storageKey,JSON.stringify(state))}
+function teamName(i){return state.teams[i]||'Team '+(i+1)}
+function getWinner(id){return state.winners[id]||''}
+function matchPlayers(round,index){
+ if(round==='pre')return [teamName(4+index*2),teamName(5+index*2)];
+ if(round==='qf'){
+  const byeSeeds=[0,3,1,2];
+  return [teamName(byeSeeds[index]),getWinner(matchId('pre',index))];
+ }
+ if(round==='sf')return [getWinner(matchId('qf',index*2)),getWinner(matchId('qf',index*2+1))];
+ return [getWinner('sf-0'),getWinner('sf-1')];
 }
-keys.forEach(id=>$(id).querySelectorAll('button').forEach((b,i)=>b.addEventListener('click',()=>{
- const n=names(id)[i];if(!n)return;
- setWinner(id,n);refresh();save();
-})));
-function save(){
- const data={};
- keys.forEach(id=>data[id]={names:names(id),winner:winner(id)});
- localStorage.setItem('badmintonInsectsBracket',JSON.stringify(data));
+function renderTeams(){
+ teamInputs.innerHTML='';
+ state.teams.forEach((name,i)=>{
+  const input=document.createElement('input');input.value=name;input.placeholder='Team '+(i+1);input.setAttribute('aria-label','Team '+(i+1)+' name');
+  input.addEventListener('input',()=>{state.teams[i]=input.value;});teamInputs.appendChild(input);
+ });
 }
-function load(){
- try{const d=JSON.parse(localStorage.getItem('badmintonInsectsBracket')||'null');if(!d)return;
- keys.forEach(id=>{if(!d[id])return;$(id).querySelectorAll('input').forEach((x,i)=>{if(id[0]==='q')x.value=d[id].names[i]||''});if(d[id].winner)$(id).dataset.winner=d[id].winner});
- refresh();
- }catch(e){}
+function render(){
+ grid.innerHTML='';
+ rounds.forEach(round=>{
+  const col=document.createElement('div');col.className='round';
+  const title=document.createElement('h3');title.textContent=round.title;col.appendChild(title);
+  for(let i=0;i<round.count;i++){
+   const id=matchId(round.id,i),players=matchPlayers(round.id,i),card=document.createElement('div');
+   card.className='match';card.dataset.match=id;
+   const label=document.createElement('small');label.textContent=round.title+' · Match '+(i+1);card.appendChild(label);
+   players.forEach((name,slot)=>{
+    const row=document.createElement('div');row.className='player-row';
+    const input=document.createElement('input');input.value=name;input.placeholder='Waiting for winner';input.readOnly=true;
+    const btn=document.createElement('button');btn.textContent='Win';btn.disabled=!name||getWinner(id)===name;
+    if(getWinner(id)===name)btn.textContent='✓ Winner';
+    btn.addEventListener('click',()=>{if(!name)return;state.winners[id]=name;clearDownstream(round.id,i);persist();render()});
+    row.append(input,btn);card.appendChild(row);
+   });
+   if(getWinner(id)){const result=document.createElement('small');result.textContent='Winner: '+getWinner(id);result.style.color='#ffe08a';card.appendChild(result)}
+   col.appendChild(card);
+  }
+  grid.appendChild(col);
+ });
+ document.getElementById('champion').textContent=getWinner('final-0')?'🏆 Champion: '+getWinner('final-0'):'🏅 Champion: To be decided';
 }
-document.getElementById('saveBracket').addEventListener('click',()=>{save();alert('Tournament bracket saved on this device.')});
-document.getElementById('resetBracket').addEventListener('click',()=>{if(!confirm('Reset the whole bracket?'))return;localStorage.removeItem('badmintonInsectsBracket');location.reload()});
-load();
+function clearDownstream(round,index){
+ const clear=id=>delete state.winners[id];
+ if(round==='pre'){clear('qf-'+index);clear('sf-'+Math.floor(index/2));clear('final-0')}
+ if(round==='qf'){clear('sf-'+Math.floor(index/2));clear('final-0')}
+ if(round==='sf')clear('final-0');
+}
+document.getElementById('drawBracket').addEventListener('click',()=>{
+ state.teams=[...teamInputs.querySelectorAll('input')].map((x,i)=>x.value.trim()||'Team '+(i+1));
+ state.winners={};persist();render();alert('12-team knockout draw created. Top 4 teams have quarter-final byes.');
+});
+document.getElementById('resetBracket').addEventListener('click',()=>{
+ if(!confirm('Reset all 12 teams and match results?'))return;
+ localStorage.removeItem(storageKey);state={teams:Array.from({length:12},(_,i)=>'Team '+(i+1)),winners:{}};renderTeams();render();
+});
+load();renderTeams();render();
 })();
 </script>
 <section class="card" style="margin-top:20px"><h2>How tournament updates will work</h2><ol class="steps"><li>Publish the tournament name, date, venue and category.</li><li>Add confirmed fixtures and match timings.</li><li>Update scores after matches finish.</li><li>Publish final standings and winners.</li></ol></section>
