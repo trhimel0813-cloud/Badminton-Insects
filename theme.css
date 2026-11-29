@@ -29,3 +29,45 @@ header,nav{background:rgba(255,255,255,.97)!important;color:#111827!important;bo
 .card-art,.feature,.contact{background:linear-gradient(135deg,#e7effb,#f8fafc)!important;border-color:#2388ff!important;color:#111827!important}
 footer{background:#ffffff!important;color:#4b5563!important;border-color:#d7deea!important}
 .btn.outline{color:#111827!important}
+
+
+/* Badminton-inspired light background */
+body{
+  background-color:#fff!important;
+  background-image:
+    radial-gradient(ellipse at 8% 18%,rgba(35,136,255,.055) 0 2px,transparent 3px),
+    radial-gradient(ellipse at 92% 72%,rgba(239,35,60,.045) 0 2px,transparent 3px),
+    repeating-linear-gradient(135deg,transparent 0 74px,rgba(35,136,255,.025) 75px 76px,transparent 77px 150px)!important;
+  background-attachment:fixed!important;
+}
+.hero{
+  background:
+    radial-gradient(ellipse at 82% 35%,rgba(35,136,255,.13),transparent 38%),
+    radial-gradient(ellipse at 12% 88%,rgba(239,35,60,.07),transparent 34%),
+    linear-gradient(120deg,#fff 45%,#edf4ff)!important;
+}
+.hero:before{
+  content:"🏸";
+  position:absolute;
+  right:7%;
+  bottom:7%;
+  font-size:clamp(7rem,22vw,17rem);
+  line-height:1;
+  opacity:.09;
+  transform:rotate(-28deg);
+  pointer-events:none;
+  filter:grayscale(1);
+}
+section:not(.hero){
+  background-image:radial-gradient(circle at 96% 8%,rgba(35,136,255,.035),transparent 22%)!important;
+}
+.dark{
+  background:
+    linear-gradient(135deg,rgba(35,136,255,.045),transparent 55%),
+    #f1f4f9!important;
+}
+.card-art{
+  background:
+    radial-gradient(circle at 80% 15%,rgba(35,136,255,.18),transparent 35%),
+    linear-gradient(135deg,#e7effb,#f8fafc)!important;
+}
