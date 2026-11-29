@@ -1,0 +1,16 @@
+/* BADMINTON INSECTS — Black / White / Red / Blue theme */
+:root{--bg:#080b12;--panel:#111827;--red:#ef233c;--red2:#c1122f;--text:#f8fafc;--muted:#b8c3d4;--line:#263449;--blue:#2388ff;--blue2:#145fc2}
+html,body{background:#080b12!important;color:#f8fafc!important}
+header,nav{background:rgba(8,11,18,.97)!important;border-color:#263449!important}
+a{color:inherit}
+a:hover,nav a:hover{color:#2388ff!important}
+.brand span,h1 span,.eyebrow,.tag{color:#ef233c!important}
+.btn,button,.button{background:#ef233c!important;color:#fff!important;border-color:#ef233c!important}
+.btn:hover,button:hover,.button:hover{background:#c1122f!important}
+.btn.outline{background:transparent!important;border:1px solid #2388ff!important;color:#fff!important}
+.card,.sport,.tip,.list-item,.notice,.panel,.box,.content-box{background:#111827!important;border-color:#263449!important;color:#f8fafc!important}
+.card-art,.feature,.contact{background:linear-gradient(135deg,#142b4b,#111827)!important;border-color:#2388ff!important}
+small,.sub,p{color:#b8c3d4}
+.badge,.status,.label{background:#142b4b!important;color:#70b5ff!important;border-color:#2388ff!important}
+footer{background:#080b12!important;border-color:#263449!important;color:#b8c3d4!important}
+hr{border-color:#263449!important}
