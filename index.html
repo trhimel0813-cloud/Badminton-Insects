@@ -49,14 +49,17 @@ footer{border-top:1px solid var(--line);padding:28px 0;color:var(--muted);font-s
 footer .foot{display:flex;justify-content:space-between;gap:15px;flex-wrap:wrap}
 @media(max-width:760px){.nav{gap:10px}.brand{font-size:.95rem}nav{display:none;position:absolute;top:72px;left:0;right:0;background:#101010;padding:18px 4%;border-bottom:1px solid var(--line);flex-direction:column;align-items:flex-start}nav.open{display:flex}.menu{display:block}.grid{grid-template-columns:1fr}.sports{grid-template-columns:repeat(2,1fr)}.tournament{grid-template-columns:1fr}.tips{grid-template-columns:1fr}.hero{min-height:520px}.hero:after{right:-180px;top:25%}.contact{align-items:flex-start;flex-direction:column}.section-head{align-items:flex-start;flex-direction:column}}
 </style>
-  <link rel="stylesheet" href="theme.css?v=20261129-2">
+  <link rel="stylesheet" href="theme.css?v=20261129-3">
 <link rel="canonical" href="https://trhimel0813-cloud.github.io/Badminton-Insects/index.html">
 </head>
 <body>
 <header>
  <div class="wrap nav">
   <a class="brand" href="#home">BADMINTON <span>INSECTS</span></a>
-  <button class="menu" type="button" aria-label="Open menu" aria-expanded="false">☰</button>
+  <details class="mobile-menu">
+   <summary class="menu" aria-label="Open menu">☰</summary>
+   <div class="mobile-menu-panel"><a href="#home">Home</a><a href="news.html">News</a><a href="#sports">Explore</a><a href="get-to-know-the-game.html">Get to know the game</a><a href="notice-board.html">Notice Board</a><a href="tournaments.html">Tournament Hub</a><a href="#tips">Tips</a><a href="articles.html">Articles</a><a href="contact.html">Contact</a></div>
+  </details>
   <nav>
    <a href="#home">Home</a><a href="news.html">News</a><a href="#sports">Explore</a><a href="get-to-know-the-game.html">Get to know the game</a><a href="notice-board.html">Notice Board</a><a href="tournaments.html">Tournament Hub</a><a href="#tips">Tips</a><a href="articles.html">Articles</a><a href="contact.html">Contact</a>
   </nav>
