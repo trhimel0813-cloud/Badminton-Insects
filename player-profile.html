@@ -11,17 +11,17 @@
 a{color:inherit;text-decoration:none}.wrap{width:min(1000px,92%);margin:auto}
 header{border-bottom:1px solid var(--line);background:#0c0c0c}.nav{height:70px;display:flex;align-items:center;justify-content:space-between}.brand{font-weight:900;letter-spacing:1px}.brand span{color:var(--red)}.back{color:#ff6879;font-weight:bold}
 .hero{padding:65px 0 35px;background:radial-gradient(ellipse at 80% 20%,rgba(239,35,60,.22),transparent 45%),linear-gradient(120deg,#090909,#19090d)}
-.profile{display:flex;align-items:center;gap:28px;flex-wrap:wrap}.avatar{width:150px;height:150px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,#ef233c,#650d1b);border:5px solid #351018;font-size:2.6rem;font-weight:900;box-shadow:0 0 35px #ef233c33}
+.profile{display:flex;align-items:center;gap:28px;flex-wrap:wrap}.avatar{width:150px;height:150px;border-radius:50%;display:block;object-fit:cover;object-position:center;border:5px solid #351018;box-shadow:0 0 35px #ef233c33}
 .tag{color:#ff6879;text-transform:uppercase;letter-spacing:3px;font-size:.75rem;font-weight:bold}.name{font-size:clamp(2.2rem,6vw,4rem);line-height:1.05;margin:10px 0}.subtitle{color:#bbb;margin:0}
 .badges{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}.badge{padding:7px 12px;border:1px solid #51202a;background:#1b1013;border-radius:30px;color:#ffdce1;font-size:.85rem}
 main{padding:35px 0 70px}.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:18px}.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:23px}.card h2{font-size:1.15rem;margin:0 0 15px}.row{display:flex;justify-content:space-between;gap:14px;padding:10px 0;border-bottom:1px solid #292929}.row:last-child{border:0}.label{color:var(--muted)}.value{font-weight:bold;text-align:right}.wide{grid-column:1/-1}.note{color:var(--muted);margin:0}.empty{color:#ff9aa6;font-size:.9rem}.footer{text-align:center;color:#777;border-top:1px solid var(--line);padding:22px}
-.grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr))}.avatar{width:clamp(110px,18vw,150px);height:clamp(110px,18vw,150px);font-size:clamp(2rem,5vw,2.6rem)}.hero{padding:clamp(42px,7vw,65px) 0 35px}
+.grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr))}.avatar{width:clamp(110px,18vw,150px);height:clamp(110px,18vw,150px)}.hero{padding:clamp(42px,7vw,65px) 0 35px}
 </style>
 </head>
 <body>
 <header><div class="wrap nav"><a class="brand" href="index.html">BADMINTON <span>INSECTS</span></a><a class="back" href="index.html">← Back to Home</a></div></header>
 <section class="hero"><div class="wrap profile">
- <div class="avatar" aria-label="Player initials">TH</div>
+ <img class="avatar" src="https://drive.google.com/uc?export=view&id=1nqOYv8cgDvgarYL-rHwBwBGAKBbd2Jpa" alt="Tanbin Rahman Himel profile photo">
  <div><div class="tag">Featured Player · Doubles</div><h1 class="name">Tanbin Rahman Himel</h1><p class="subtitle">Right-handed badminton player · Defensive style</p>
  <div class="badges"><span class="badge">🏸 Doubles</span><span class="badge">🛡️ Defensive Player</span><span class="badge">↔ Both Sides</span></div></div>
 </div></section>
