@@ -15,7 +15,7 @@ header{border-bottom:1px solid var(--line);background:#0c0c0c}.nav{height:70px;d
 .tag{color:#ff6879;text-transform:uppercase;letter-spacing:3px;font-size:.75rem;font-weight:bold}.name{font-size:clamp(2.2rem,6vw,4rem);line-height:1.05;margin:10px 0}.subtitle{color:#bbb;margin:0}
 .badges{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}.badge{padding:7px 12px;border:1px solid #51202a;background:#1b1013;border-radius:30px;color:#ffdce1;font-size:.85rem}
 main{padding:35px 0 70px}.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:18px}.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:23px}.card h2{font-size:1.15rem;margin:0 0 15px}.row{display:flex;justify-content:space-between;gap:14px;padding:10px 0;border-bottom:1px solid #292929}.row:last-child{border:0}.label{color:var(--muted)}.value{font-weight:bold;text-align:right}.wide{grid-column:1/-1}.note{color:var(--muted);margin:0}.empty{color:#ff9aa6;font-size:.9rem}.footer{text-align:center;color:#777;border-top:1px solid var(--line);padding:22px}
-@media(max-width:650px){.grid{grid-template-columns:1fr}.wide{grid-column:auto}.avatar{width:120px;height:120px;font-size:2.1rem}.hero{padding:45px 0 25px}}
+.grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr))}.avatar{width:clamp(110px,18vw,150px);height:clamp(110px,18vw,150px);font-size:clamp(2rem,5vw,2.6rem)}.hero{padding:clamp(42px,7vw,65px) 0 35px}
 </style>
 </head>
 <body>
