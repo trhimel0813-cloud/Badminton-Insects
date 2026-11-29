@@ -48,6 +48,16 @@ h2{font-size:clamp(1.8rem,4vw,2.7rem);line-height:1.1;margin:8px 0}
 footer{border-top:1px solid var(--line);padding:28px 0;color:var(--muted);font-size:.88rem}
 footer .foot{display:flex;justify-content:space-between;gap:15px;flex-wrap:wrap}
 @media(max-width:760px){.nav{gap:10px}.brand{font-size:.95rem}nav{display:none;position:absolute;top:72px;left:0;right:0;background:#101010;padding:18px 4%;border-bottom:1px solid var(--line);flex-direction:column;align-items:flex-start}nav.open{display:flex}.menu{display:block}.grid{grid-template-columns:1fr}.sports{grid-template-columns:repeat(2,1fr)}.tournament{grid-template-columns:1fr}.tips{grid-template-columns:1fr}.hero{min-height:520px}.hero:after{right:-180px;top:25%}.contact{align-items:flex-start;flex-direction:column}.section-head{align-items:flex-start;flex-direction:column}}
+
+.player-corner-card{display:block;overflow:hidden}
+.player-corner-card>summary{display:block;cursor:pointer;list-style:none}
+.player-corner-card>summary::-webkit-details-marker{display:none}
+.player-corner-card .expand-label{display:inline-block;margin-top:10px;color:#ef233c;font-weight:700}
+.player-corner-card[open] .expand-label{font-size:0}
+.player-corner-card[open] .expand-label:after{content:"− Hide training tips";font-size:14px}
+.player-corner-content{padding:0 20px 18px;border-top:1px solid var(--line);color:var(--muted)}
+.player-corner-content h3{color:var(--text);margin:14px 0 8px}
+.player-corner-content p{margin:7px 0;font-size:.92rem}
 </style>
   <link rel="stylesheet" href="theme.css?v=20261129-3">
 <link rel="canonical" href="https://trhimel0813-cloud.github.io/Badminton-Insects/index.html">
@@ -77,7 +87,22 @@ footer .foot{display:flex;justify-content:space-between;gap:15px;flex-wrap:wrap}
  <div class="grid">
   <a class="card" href="articles.html"><div class="card-art">🏸</div><div class="card-body"><small>Original articles</small><h3>Read badminton articles</h3><p>Explore practical learning articles about footwork, doubles teamwork and match preparation.</p></div></a>
   <a class="card" href="news.html"><div class="card-art">🏆</div><div class="card-body"><small>Badminton news</small><h3>Latest updates</h3><p>Read website announcements and confirmed tournament news.</p></div></a>
-  <a class="card" href="#tips"><div class="card-art">💪</div><div class="card-body"><small>Player corner</small><h3>Train smarter</h3><p>Build your game with footwork, movement, technique and fitness guidance.</p></div></a>
+  <details class="card player-corner-card">
+   <summary>
+    <div class="card-art">💪</div>
+    <div class="card-body"><small>Player corner</small><h3>Train smarter</h3><p>Tap to view training guidance here — without leaving this spot.</p><span class="expand-label">＋ View training tips</span></div>
+   </summary>
+   <div class="player-corner-content">
+    <h3>🏸 Training Tips</h3>
+    <p>• Warm up with light movement before playing.</p>
+    <p>• Practise footwork and return to your ready position.</p>
+    <p>• Improve serve accuracy and racket control.</p>
+    <p>• Practise clears, drops, drives and smashes with good technique.</p>
+    <p>• Build stamina gradually and take breaks when needed.</p>
+    <p>• Play smart, review your game and stay consistent.</p>
+    <p>• Drink water, eat balanced meals and get enough sleep.</p>
+   </div>
+  </details>
  </div>
 </div></section>
 <section class="dark" id="sports"><div class="wrap">
