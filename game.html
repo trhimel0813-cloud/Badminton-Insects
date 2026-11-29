@@ -19,14 +19,10 @@ button{cursor:pointer;min-height:44px}button.primary{background:var(--red);borde
 .hud{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:12px 0}
 .score{font-size:1.15rem;font-weight:700}.muted{color:var(--muted);font-size:.9rem}
 #message{color:#ffd166;font-weight:700;min-height:24px}
-.controls{display:grid;grid-template-columns:1fr 1.25fr;gap:12px;margin-top:14px}
-.pad,.actions{background:var(--panel);border:1px solid #27313c;border-radius:12px;padding:12px}
-.joystick{width:156px;height:156px;border-radius:50%;margin:8px auto 2px;background:radial-gradient(circle,#34465c,#182433);border:2px solid #71849b;position:relative;touch-action:none;user-select:none}.stick{position:absolute;width:58px;height:58px;border-radius:50%;background:#2389ff;border:3px solid #cfe5ff;left:47px;top:47px;box-shadow:0 3px 12px #0008;pointer-events:none}
-.pad button{width:100%;font-size:18px;touch-action:none}
-.actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;align-content:center}.actions button{width:100%;min-width:0}.actions .primary{grid-column:span 2}
-.actions button{min-width:105px;touch-action:none}
-.help{color:var(--muted);font-size:.88rem;line-height:1.5;margin-top:12px}
-@media(max-width:600px){.controls{grid-template-columns:1fr}#stage{height:390px}.pad-grid{max-width:260px}}
+.screen-hint{margin-top:12px;padding:13px;background:#151f2b;border:1px solid #344354;border-radius:12px;color:#d9e5f2;font-size:.9rem;line-height:1.7;text-align:center}
+#stage{touch-action:none;user-select:none;-webkit-user-select:none}
+#stage canvas{touch-action:none}
+@media(max-width:600px){#stage{height: min(68vh,520px);min-height:360px}}
 </style>
 </head>
 <body>
@@ -38,15 +34,11 @@ button{cursor:pointer;min-height:44px}button.primary{background:var(--red);borde
 <div id="stage" aria-label="3D badminton court"></div>
 <div class="hud"><div class="score">YOU <span id="you">0</span> — <span id="cpu">0</span> CPU</div><div class="muted">First to 5 points wins</div></div>
 <div id="message" role="status" aria-live="polite">Press Start Match to serve.</div>
-<div class="controls">
- <div class="pad"><div class="muted" style="text-align:center">MOVE PLAYER · JOYSTICK</div><div class="joystick" id="joystick"><div class="stick" id="stick"></div></div></div>
- <div class="actions"><button id="smash" class="primary">💥 SMASH</button><button id="drop">DROP</button><button id="clear">CLEAR</button><button id="lob">LOB</button><button id="serve">SERVE</button></div>
-</div>
-<p class="help">Mobile: drag the joystick to move. Use SMASH, DROP, CLEAR or LOB to choose your shot. Computer: use W/A/S/D or arrow keys; press Space to smash.</p>
+<div class="screen-hint"><b>TOUCH SCREEN CONTROLS</b><br>বাম পাশে আঙুল টেনে প্লেয়ার সরাও · ডান পাশে Swipe করে শট মারো<br>Swipe ↑ = Smash · ছোট Swipe ↑ = Drop · Swipe ↓ = Clear · Swipe ↗ = Lob<br>র‍্যালি শুরু করতে স্ক্রিনের ডান পাশে একবার Tap করো।</div>
 </main>
 <script type="module">
 const stage=document.getElementById('stage'),msg=document.getElementById('message'),mode=document.getElementById('mode');
-let THREE,scene,camera,renderer,player,opponent,shuttle,raf,scoreYou=0,scoreCpu=0,playing=false,served=false,keys={},last=0,joyX=0,joyY=0,vel=new (class{constructor(){this.x=0;this.y=0;this.z=0}})();
+let THREE,scene,camera,renderer,player,opponent,shuttle,raf,scoreYou=0,scoreCpu=0,playing=false,served=false,keys={},last=0,joyX=0,joyY=0,screenPointer=null,screenStart=null,vel=new (class{constructor(){this.x=0;this.y=0;this.z=0}})();
 const V=(x,y,z)=>new THREE.Vector3(x,y,z);
 function say(t){msg.textContent=t}
 function mat(color,roughness=.8){return new THREE.MeshStandardMaterial({color,roughness})}
@@ -84,9 +76,42 @@ function update(dt){if(!playing)return;const speed=mode.value==='arcade'?6:4.5;l
 }
 function loop(t){raf=requestAnimationFrame(loop);const dt=Math.min((t-last)/1000||0,.035);last=t;update(dt);if(shuttle)shuttle.rotation.x+=dt*3;renderer.render(scene,camera)}
 function start(){scoreYou=scoreCpu=0;document.getElementById('you').textContent='0';document.getElementById('cpu').textContent='0';player.position.set(0,0,5.5);opponent.position.set(0,0,-5.5);resetRally()}
-document.getElementById('start').addEventListener('click',start);document.getElementById('serve').addEventListener('click',launch);document.getElementById('smash').addEventListener('click',()=>hit('smash'));document.getElementById('drop').addEventListener('click',()=>hit('drop'));document.getElementById('clear').addEventListener('click',()=>hit('clear'));document.getElementById('lob').addEventListener('click',()=>hit('lob'));
+document.getElementById('start').addEventListener('click',start);
 window.addEventListener('keydown',e=>{const map={ArrowUp:'up',w:'up',ArrowDown:'down',s:'down',ArrowLeft:'left',a:'left',ArrowRight:'right',d:'right'};if(map[e.key]){keys[map[e.key]]=true;e.preventDefault()}if(e.code==='Space'){hit('smash');e.preventDefault()}});window.addEventListener('keyup',e=>{const map={ArrowUp:'up',w:'up',ArrowDown:'down',s:'down',ArrowLeft:'left',a:'left',ArrowRight:'right',d:'right'};if(map[e.key])keys[map[e.key]]=false});
-const joy=document.getElementById('joystick'),stick=document.getElementById('stick');let joyPointer=null;function moveJoy(e){const r=joy.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;let dx=e.clientX-cx,dy=e.clientY-cy,limit=48,len=Math.hypot(dx,dy)||1;if(len>limit){dx=dx/len*limit;dy=dy/len*limit;}joyX=dx/limit;joyY=dy/limit;stick.style.transform=`translate(${dx}px,${dy}px)`;}joy.addEventListener('pointerdown',e=>{joyPointer=e.pointerId;joy.setPointerCapture(joyPointer);moveJoy(e)});joy.addEventListener('pointermove',e=>{if(e.pointerId===joyPointer)moveJoy(e)});function releaseJoy(e){if(e.pointerId!==joyPointer)return;joyPointer=null;joyX=joyY=0;stick.style.transform='translate(0,0)'}joy.addEventListener('pointerup',releaseJoy);joy.addEventListener('pointercancel',releaseJoy);
+// Screen-only touch controls: drag left half to move, swipe right half to hit.
+function screenDown(e){
+ if(e.pointerType==='mouse')return;
+ const r=stage.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;
+ screenPointer=e.pointerId;screenStart={x,y,lastX:x,lastY:y,side:x<r.width*.5?'move':'shot',moved:false};
+ stage.setPointerCapture(e.pointerId);e.preventDefault();
+}
+function screenMove(e){
+ if(e.pointerId!==screenPointer||!screenStart)return;
+ const r=stage.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;
+ const dx=x-screenStart.x,dy=y-screenStart.y;
+ if(screenStart.side==='move'){
+  const scale=58;joyX=Math.max(-1,Math.min(1,dx/scale));joyY=Math.max(-1,Math.min(1,dy/scale));
+  screenStart.moved ||= Math.hypot(dx,dy)>8;
+ }else if(Math.hypot(dx,dy)>18)screenStart.moved=true;
+ screenStart.lastX=x;screenStart.lastY=y;e.preventDefault();
+}
+function screenUp(e){
+ if(e.pointerId!==screenPointer||!screenStart)return;
+ const r=stage.getBoundingClientRect(),dx=e.clientX-r.left-screenStart.x,dy=e.clientY-r.top-screenStart.y;
+ if(screenStart.side==='shot'){
+  if(!screenStart.moved){if(!served)launch();}
+  else if(Math.abs(dx)>Math.abs(dy)*.8&&dx>25)hit('lob');
+  else if(dy< -75)hit(Math.abs(dx)<55?'smash':'lob');
+  else if(dy< -18)hit('drop');
+  else if(dy>25)hit('clear');
+ }
+ joyX=joyY=0;screenPointer=null;screenStart=null;e.preventDefault();
+}
+stage.addEventListener('pointerdown',screenDown,{passive:false});
+stage.addEventListener('pointermove',screenMove,{passive:false});
+stage.addEventListener('pointerup',screenUp,{passive:false});
+stage.addEventListener('pointercancel',screenUp,{passive:false});
+
 try{THREE=await import('https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js');init();start();cancelAnimationFrame(raf);loop(0)}catch(e){stage.innerHTML='<p style="padding:20px;color:white">3D game could not load. Please check your internet connection and reload this page.</p>';say('Unable to load the 3D engine.')}
 </script>
 </body></html>
