@@ -3,12 +3,72 @@
 <meta name="description" content="Badminton tournament announcements, fixtures and results."><title>Tournament Hub | BADMINTON INSECTS</title>
 <style>
 :root{--bg:#090909;--panel:#151515;--red:#ef233c;--text:#f5f5f5;--muted:#aaa;--line:#292929}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-family:Arial,sans-serif;line-height:1.6}a{color:inherit;text-decoration:none}.wrap{width:min(1000px,92%);margin:auto}header{background:#0c0c0c;border-bottom:1px solid var(--line)}.nav{height:68px;display:flex;justify-content:space-between;align-items:center}.brand{font-weight:900;letter-spacing:1px}.brand span,.eyebrow{color:var(--red)}.back{color:#ff6879;font-weight:bold}main{padding:50px 0 80px}.eyebrow{text-transform:uppercase;letter-spacing:2px;font-size:.8rem;font-weight:bold}h1{font-size:clamp(2.2rem,6vw,3.7rem);margin:8px 0}.intro{color:var(--muted);max-width:680px}.hero{background:linear-gradient(135deg,#2a0b11,#141414);border:1px solid #4b1821;border-radius:12px;padding:25px;margin:25px 0}.hero h2{margin:0 0 6px}.hero p{color:#bbb;margin:0}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:20px}.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:20px}.card .icon{font-size:1.8rem}.card h2{font-size:1.15rem;margin:8px 0}.card p{color:var(--muted);margin:0}.empty{margin-top:18px;padding:25px;text-align:center;border:1px dashed #444;border-radius:10px;color:var(--muted)}.steps{padding-left:20px;color:#bbb}.steps li{margin:8px 0}.disclaimer{color:#888;font-size:.88rem;margin-top:20px}footer{text-align:center;border-top:1px solid var(--line);padding:22px;color:#777}@media(max-width:650px){.grid{grid-template-columns:1fr}}
-</style>  <link rel="stylesheet" href="theme.css">
+.bracket{margin-top:24px;padding:22px;background:#121820;border:1px solid #344354;border-radius:14px}.bracket h2{margin-top:0}.bracket-intro{color:#b8c3cf}.rounds{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}.round{background:#0c1118;border:1px solid #303c49;border-radius:10px;padding:12px}.round h3{color:#ff6879;text-align:center;margin:4px 0 14px}.match{background:#1a2430;border:1px solid #354354;border-radius:8px;padding:10px;margin:10px 0}.match small{color:#9eacbb}.player-row{display:flex;justify-content:space-between;align-items:center;gap:6px;padding:7px 0;border-bottom:1px solid #354354}.player-row:last-child{border:0}.player-row button{background:#26384a;color:#fff;border:1px solid #52677d;border-radius:6px;padding:6px 9px;cursor:pointer}.player-row button:disabled{opacity:.45;cursor:not-allowed}.champion{margin-top:15px;text-align:center;padding:16px;border:1px solid #80621c;background:#2b2411;border-radius:10px;color:#ffe08a;font-weight:bold}.bracket-actions{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0}.bracket-actions button{background:#ef233c;color:#fff;border:0;border-radius:8px;padding:10px 14px;font-weight:bold}.bracket-actions button.secondary{background:#293849}.bracket-note{font-size:.85rem;color:#9eacbb}@media(max-width:700px){.rounds{grid-template-columns:1fr}.round{min-width:0}}</style>  <link rel="stylesheet" href="theme.css">
 <link rel="canonical" href="https://trhimel0813-cloud.github.io/Badminton-Insects/tournaments.html">
 </head><body><header><div class="wrap nav"><a class="brand" href="index.html">BADMINTON <span>INSECTS</span></a><a class="back" href="index.html">← Home</a></div></header>
 <main class="wrap"><div class="eyebrow">Compete • Improve • Celebrate</div><h1>Tournament Hub</h1><p class="intro">A central place for badminton tournament announcements, match fixtures and final results.</p>
 <div class="hero"><h2>🏆 Your next match starts here</h2><p>Check tournament information and follow match updates. Only confirmed event details should be published.</p></div>
 <div class="grid"><section class="card"><div class="icon">📅</div><h2>Upcoming Tournaments</h2><p>Event name, date, venue and playing category.</p></section><section class="card"><div class="icon">🗓️</div><h2>Fixtures & Schedule</h2><p>Match rounds, player names, court and start time.</p></section><section class="card"><div class="icon">🥇</div><h2>Results & Winners</h2><p>Final scores, winners and tournament standings.</p></section></div>
 <div class="empty" style="border:1px solid #7a2634;background:linear-gradient(135deg,#2a0b11,#151515)"><div style="font-size:2rem">🏆</div><p style="color:#ff6879;font-weight:bold;letter-spacing:2px">NEW TOURNAMENT ADDED</p><h2>🏸 Upcoming Event</h2><p>A new badminton tournament is coming soon! Get ready to participate. The tournament date, venue, registration and other details will be announced soon. Stay connected with BADMINTON INSECTS!</p><span style="display:inline-block;margin-top:12px;padding:6px 14px;border-radius:20px;background:#ef233c;color:white;font-weight:bold">UPCOMING EVENT</span></div>
+<section class="bracket">
+<h2>🏆 8-Player Knockout Bracket</h2>
+<p class="bracket-intro">Quarter-final → Semi-final → Final. Add player names, then select the winner of each match to move them into the next round.</p>
+<div class="bracket-actions"><button id="saveBracket">Save Tournament</button><button class="secondary" id="resetBracket">Reset Bracket</button></div>
+<div class="rounds">
+ <div class="round"><h3>Quarter-finals</h3>
+  <div class="match" data-match="q1"><small>Match 1</small><div class="player-row"><input aria-label="Match 1 player 1" value="Player 1"><button>Win</button></div><div class="player-row"><input aria-label="Match 1 player 2" value="Player 2"><button>Win</button></div></div>
+  <div class="match" data-match="q2"><small>Match 2</small><div class="player-row"><input aria-label="Match 2 player 1" value="Player 3"><button>Win</button></div><div class="player-row"><input aria-label="Match 2 player 2" value="Player 4"><button>Win</button></div></div>
+  <div class="match" data-match="q3"><small>Match 3</small><div class="player-row"><input aria-label="Match 3 player 1" value="Player 5"><button>Win</button></div><div class="player-row"><input aria-label="Match 3 player 2" value="Player 6"><button>Win</button></div></div>
+  <div class="match" data-match="q4"><small>Match 4</small><div class="player-row"><input aria-label="Match 4 player 1" value="Player 7"><button>Win</button></div><div class="player-row"><input aria-label="Match 4 player 2" value="Player 8"><button>Win</button></div></div>
+ </div>
+ <div class="round"><h3>Semi-finals</h3>
+  <div class="match" data-match="s1"><small>Match 5</small><div class="player-row"><input aria-label="Semi-final 1 player 1" placeholder="QF 1 winner" disabled><button disabled>Win</button></div><div class="player-row"><input aria-label="Semi-final 1 player 2" placeholder="QF 2 winner" disabled><button disabled>Win</button></div></div>
+  <div class="match" data-match="s2"><small>Match 6</small><div class="player-row"><input aria-label="Semi-final 2 player 1" placeholder="QF 3 winner" disabled><button disabled>Win</button></div><div class="player-row"><input aria-label="Semi-final 2 player 2" placeholder="QF 4 winner" disabled><button disabled>Win</button></div></div>
+ </div>
+ <div class="round"><h3>Final</h3>
+  <div class="match" data-match="f1"><small>Championship Match</small><div class="player-row"><input aria-label="Finalist 1" placeholder="SF 1 winner" disabled><button disabled>Win</button></div><div class="player-row"><input aria-label="Finalist 2" placeholder="SF 2 winner" disabled><button disabled>Win</button></div></div>
+ </div>
+</div>
+<div class="champion" id="champion">🏅 Champion: To be decided</div>
+<p class="bracket-note">Bracket changes are saved in this browser on this device. This is a local bracket tool, not a live online multi-user system.</p>
+</section>
+<script>
+(()=>{
+const keys=['q1','q2','q3','q4','s1','s2','f1'];
+const $=id=>document.querySelector('[data-match="'+id+'"]');
+function names(id){return [...$(id).querySelectorAll('input')].map(x=>x.value.trim())}
+function setSlot(id,index,name){const m=$(id),input=m.querySelectorAll('input')[index],btn=m.querySelectorAll('button')[index];input.value=name||'';input.placeholder=name?'': 'Waiting for winner';input.disabled=true;btn.disabled=!name}
+function setWinner(id,name){const m=$(id);m.dataset.winner=name;[...m.querySelectorAll('button')].forEach((b,i)=>b.disabled=names(id)[i]!==name)}
+function winner(id){return $(id).dataset.winner||''}
+function refresh(){
+ const q=[winner('q1'),winner('q2'),winner('q3'),winner('q4')];
+ [['s1',0,q[0]],['s1',1,q[1]],['s2',0,q[2]],['s2',1,q[3]]].forEach(x=>setSlot(...x));
+ if(!q[0]||!q[1]){$('s1').dataset.winner='';} 
+ if(!q[2]||!q[3]){$('s2').dataset.winner='';}
+ const s=[winner('s1'),winner('s2')];
+ setSlot('f1',0,s[0]);setSlot('f1',1,s[1]);
+ if(!s[0]||!s[1])$('f1').dataset.winner='';
+ document.getElementById('champion').textContent=winner('f1')?'🏆 Champion: '+winner('f1'):'🏅 Champion: To be decided';
+}
+keys.forEach(id=>$(id).querySelectorAll('button').forEach((b,i)=>b.addEventListener('click',()=>{
+ const n=names(id)[i];if(!n)return;
+ setWinner(id,n);refresh();save();
+})));
+function save(){
+ const data={};
+ keys.forEach(id=>data[id]={names:names(id),winner:winner(id)});
+ localStorage.setItem('badmintonInsectsBracket',JSON.stringify(data));
+}
+function load(){
+ try{const d=JSON.parse(localStorage.getItem('badmintonInsectsBracket')||'null');if(!d)return;
+ keys.forEach(id=>{if(!d[id])return;$(id).querySelectorAll('input').forEach((x,i)=>{if(id[0]==='q')x.value=d[id].names[i]||''});if(d[id].winner)$(id).dataset.winner=d[id].winner});
+ refresh();
+ }catch(e){}
+}
+document.getElementById('saveBracket').addEventListener('click',()=>{save();alert('Tournament bracket saved on this device.')});
+document.getElementById('resetBracket').addEventListener('click',()=>{if(!confirm('Reset the whole bracket?'))return;localStorage.removeItem('badmintonInsectsBracket');location.reload()});
+load();
+})();
+</script>
 <section class="card" style="margin-top:20px"><h2>How tournament updates will work</h2><ol class="steps"><li>Publish the tournament name, date, venue and category.</li><li>Add confirmed fixtures and match timings.</li><li>Update scores after matches finish.</li><li>Publish final standings and winners.</li></ol></section>
 <p class="disclaimer">This is the first version of the tournament hub. Online player registration, automatic draws and live score updates are not enabled yet.</p></main><footer>© 2026 BADMINTON INSECTS · Tournament Hub</footer></body></html>
