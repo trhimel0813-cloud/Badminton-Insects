@@ -1,11 +1,13 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url>
-    <loc>https://trhimel0813-cloud.github.io/Badminton-Insects/</loc>
-    <lastmod>2026-11-29</lastmod>
-  </url>
-  <url>
-    <loc>https://trhimel0813-cloud.github.io/Badminton-Insects/get-to-know-the-game.html</loc>
-    <lastmod>2026-11-29</lastmod>
-  </url>
+  <url><loc>https://trhimel0813-cloud.github.io/Badminton-Insects/</loc><lastmod>2026-11-29</lastmod></url>
+  <url><loc>https://trhimel0813-cloud.github.io/Badminton-Insects/news.html</loc><lastmod>2026-11-29</lastmod></url>
+  <url><loc>https://trhimel0813-cloud.github.io/Badminton-Insects/articles.html</loc><lastmod>2026-11-29</lastmod></url>
+  <url><loc>https://trhimel0813-cloud.github.io/Badminton-Insects/about.html</loc><lastmod>2026-11-29</lastmod></url>
+  <url><loc>https://trhimel0813-cloud.github.io/Badminton-Insects/contact.html</loc><lastmod>2026-11-29</lastmod></url>
+  <url><loc>https://trhimel0813-cloud.github.io/Badminton-Insects/privacy-policy.html</loc><lastmod>2026-11-29</lastmod></url>
+  <url><loc>https://trhimel0813-cloud.github.io/Badminton-Insects/get-to-know-the-game.html</loc><lastmod>2026-11-29</lastmod></url>
+  <url><loc>https://trhimel0813-cloud.github.io/Badminton-Insects/tournaments.html</loc><lastmod>2026-11-29</lastmod></url>
+  <url><loc>https://trhimel0813-cloud.github.io/Badminton-Insects/notice-board.html</loc><lastmod>2026-11-29</lastmod></url>
+  <url><loc>https://trhimel0813-cloud.github.io/Badminton-Insects/players.html</loc><lastmod>2026-11-29</lastmod></url>
 </urlset>
