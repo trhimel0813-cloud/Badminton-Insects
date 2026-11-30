@@ -48,7 +48,7 @@ function renderTeams(){
  teamInputs.innerHTML='';
  state.teams.forEach((name,i)=>{
   const input=document.createElement('input');input.value=name;input.placeholder='Team '+(i+1);input.setAttribute('aria-label','Team '+(i+1)+' name');
-  input.addEventListener('input',()=>{state.teams[i]=input.value;renderAll(false)});
+  input.addEventListener('input',()=>{state.teams[i]=input.value;});
   teamInputs.appendChild(input);
  });
 }
