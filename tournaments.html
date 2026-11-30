@@ -67,6 +67,9 @@ function matchCard(stage,index,pair,container,label){
  const k=key(stage,index),[a,b]=pair,card=document.createElement('div');
  card.className=stage==='league'?'league-match':'stage-match';
  const heading=document.createElement('div');heading.className='match-heading';heading.innerHTML='<span>'+label+'</span><span>'+(getResult(k)?'Result saved':'Enter result')+'</span>';card.appendChild(heading);
+ const pairTitle=document.createElement('div');pairTitle.className='match-pair-title';
+ pairTitle.textContent=(state.teams[a]||'Team '+(a+1))+'  VS  '+(state.teams[b]||'Team '+(b+1));
+ card.appendChild(pairTitle);
  const result=getResult(k)||state.scores[k]||['',''];
  const line=document.createElement('div');line.className='score-line';
  const left=document.createElement('span');left.className='team-label';left.textContent=state.teams[a]||'Team '+(a+1);
@@ -148,4 +151,9 @@ renderAll();
  #tournamentManager .points-table th,#tournamentManager .points-table td{padding:9px 7px!important}
 }
 </style>
-</body></html>
+<style id="fixture-clarity">
+#tournamentManager .match-pair-title{display:block;text-align:center;margin:8px 0 12px;padding:11px 8px;border-radius:8px;background:#e8f0fc!important;border:1px solid #8ba9d0;color:#102d50!important;font-size:1.08rem;font-weight:900;line-height:1.4;overflow-wrap:anywhere}
+#tournamentManager .score-line{display:grid;grid-template-columns:minmax(0,1fr) 48px 18px 48px;gap:7px;align-items:center}
+#tournamentManager .score-line .team-label{font-weight:700;color:#26364b!important}
+@media(max-width:700px){#tournamentManager .match-pair-title{font-size:1rem;padding:12px 6px}}
+</style></body></html>
