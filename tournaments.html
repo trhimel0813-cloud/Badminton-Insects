@@ -76,7 +76,7 @@ function matchCard(stage,index,pair,container,label){
  const x=document.createElement('input');x.className='score-input';x.type='number';x.min='0';x.max='2';x.step='1';x.inputMode='numeric';x.placeholder='0';x.value=result[0]??'';x.setAttribute('aria-label',left.textContent+' sets won');
  const vs=document.createElement('b');vs.textContent='–';
  const y=document.createElement('input');y.className='score-input';y.type='number';y.min='0';y.max='2';y.step='1';y.inputMode='numeric';y.placeholder='0';y.value=result[1]??'';y.setAttribute('aria-label',(state.teams[b]||'Team '+(b+1))+' sets won');
- function update(){const av=x.value===''?null:Number(x.value),bv=y.value===''?null:Number(y.value);if(av===null||bv===null){delete state.scores[k]}else{state.scores[k]=[av,bv]}if(stage==='league'){delete state.scores['semi-0'];delete state.scores['semi-1'];delete state.scores['final-0']}else if(stage==='semi'){delete state.scores['final-0']}save();renderAll(false)}
+ function update(){const av=x.value===''?null:Number(x.value),bv=y.value===''?null:Number(y.value);if(av===null&&bv===null){delete state.scores[k]}else{state.scores[k]=[av,bv]}if(stage==='league'){delete state.scores['semi-0'];delete state.scores['semi-1'];delete state.scores['final-0']}else if(stage==='semi'){delete state.scores['final-0']}save();renderAll(false)}
  x.addEventListener('change',update);y.addEventListener('change',update);
  line.append(left,x,vs,y);card.appendChild(line);
  const status=document.createElement('div');status.className='result-status';
