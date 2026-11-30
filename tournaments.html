@@ -13,8 +13,8 @@
 <section class="bracket" id="tournamentManager">
 <h2>🏆 5-Team Doubles Tournament</h2>
 <p class="bracket-intro">League stage: every team plays every other team once (10 matches). The top 4 teams qualify for the semi-finals: 1st vs 4th and 2nd vs 3rd. The semi-final winners play the Final.</p>
-<div class="bracket-actions"><button id="saveTournament">Save Tournament</button><button class="secondary" id="resetTournament">Reset Tournament</button></div>
-<div class="team-entry"><h3>Team Names</h3><div class="team-inputs" id="teamInputs"></div><p class="bracket-note">Enter all five doubles team names, then record each match result below. Enter sets won (for example, 2–0 or 2–1).</p></div>
+<div class="bracket-actions"><button id="updateTeamNames" class="secondary">Update Team Names</button><button id="saveTournament">Save Tournament</button><button class="secondary" id="resetTournament">Reset Tournament</button></div>
+<div class="team-entry"><h3>✏️ Edit Team Names</h3><p class="bracket-note">প্রতিটি ঘরে চাপ দিয়ে Team-এর নাম লিখুন। এরপর “Update Team Names” চাপুন।</p><div class="team-inputs" id="teamInputs"></div><p class="bracket-note" id="teamNameStatus" aria-live="polite">Team A থেকে Team E পর্যন্ত নাম পরিবর্তন করতে পারবে। নাম পরিবর্তন করলে ম্যাচের স্কোর মুছে যাবে না।</p></div>
 <h3 class="section-title">📋 Round 1 — League Stage (All vs All)</h3>
 <div id="leagueMatches" class="match-list"></div>
 <h3 class="section-title">📊 League Point Table</h3>
@@ -108,6 +108,7 @@ function renderAll(rebuildTeams=true){
  league.innerHTML='';fixtures.forEach((pair,i)=>matchCard('league',i,pair,league,'Match '+(i+1)));
  renderPointTable();renderKnockouts();
 }
+document.getElementById('updateTeamNames').addEventListener('click',()=>{state.teams=[...teamInputs.querySelectorAll('input')].map((x,i)=>x.value.trim()||'Team '+(i+1));save();renderAll();document.getElementById('teamNameStatus').textContent='✅ Team names updated and saved!';});
 document.getElementById('saveTournament').addEventListener('click',()=>{state.teams=[...teamInputs.querySelectorAll('input')].map((x,i)=>x.value.trim()||'Team '+(i+1));save();renderAll();alert('Tournament saved on this device.')});
 document.getElementById('resetTournament').addEventListener('click',()=>{if(!confirm('Reset all teams and match scores?'))return;localStorage.removeItem(storageKey);state={teams:[...teamsDefault],scores:{}};renderAll()});
 try{const saved=JSON.parse(localStorage.getItem(storageKey)||'null');if(saved&&saved.teams?.length===5)state=saved}catch(e){}
